@@ -12,8 +12,8 @@ import ListaEsqueleto from "@/components/ListaEsqueleto";
 // Abaixo, a (a) — que é a que ensina melhor o que o Suspense faz.
 export default function PaginaDeVagas() {
   return (
-    <>
-      <h1>Vagas</h1>                          {/* chega em ~0 ms */}
+    <div className="grid gap-6">
+      <h1 className="mb-0">Vagas</h1>         {/* chega em ~0 ms */}
 
       <Suspense fallback={<NumerosEsqueleto />}>
         <NumerosDoCatalogo />                {/* chega quando ficar pronto */}
@@ -22,7 +22,7 @@ export default function PaginaDeVagas() {
       <Suspense fallback={<ListaEsqueleto />}>
         <ListagemDeVagas />                  {/* async, busca sozinho */}
       </Suspense>
-    </>
+    </div>
   );
 }
 

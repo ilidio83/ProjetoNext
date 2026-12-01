@@ -1,16 +1,26 @@
-import { listarVagas } from "@/lib/api";
+import { buscarNumeros } from "@/lib/api";
 
-// A REGRA QUE ECONOMIZA UMA HORA: quem espera é este componente, e o await
-// mora AQUI DENTRO. Se a página fizer o await e passar o número por prop,
-// ela já esperou — e o Suspense em volta não tem mais nada para fazer.
+// Quem espera é este componente, e o await mora AQUI DENTRO. Se a página
+// fizesse o await e passasse o número por prop, o Suspense em volta não
+// teria mais nada para fazer.
 export default async function NumerosDoCatalogo() {
-  const vagas = await listarVagas();
-  const iniciantes = vagas.filter((vaga) => vaga.aceitaIniciante).length;
+  const { total, aceitamIniciante, porArea } = await buscarNumeros();
+  const areas = Object.keys(porArea).length;
+
+  const itens = [
+    { valor: total, rotulo: "vagas abertas" },
+    { valor: aceitamIniciante, rotulo: "aceitam quem está começando" },
+    { valor: areas, rotulo: "áreas de atuação" },
+  ];
 
   return (
-    <p className="numeros">
-      <strong>{vagas.length}</strong> vagas ·{" "}
-      <strong>{iniciantes}</strong> aceitam quem está começando
-    </p>
+    <dl className="grid gap-3 sm:grid-cols-3">
+      {itens.map(({ valor, rotulo }) => (
+        <div key={rotulo} className="rounded-lg border border-borda bg-cartao p-4">
+          <dt className="text-sm text-suave">{rotulo}</dt>
+          <dd className="text-3xl font-semibold tracking-tight text-marca">{valor}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

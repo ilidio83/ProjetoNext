@@ -3,5 +3,5 @@ export default function LayoutInstitucional({
 }: {
   children: React.ReactNode;
 }) {
-  return <article className="texto-legal">{children}</article>;
+  return <article className="grid max-w-prose gap-3 leading-relaxed">{children}</article>;
 }

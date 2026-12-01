@@ -1,54 +1,76 @@
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #09090b;
-  color: #fafafa;
-  font-family: system-ui, sans-serif;
+@import "tailwindcss";
+
+/* ─── OS TOKENS ──────────────────────────────────────────────────────────
+   Identidade corporativa: azul-marinho com cinzas-ardósia. Nenhum
+   componente usa hexadecimal nem classe de paleta (zinc-, blue-...): só
+   estes nomes. O valor claro mora no @theme; o escuro, na media query
+   abaixo. Contraste conferido nos dois temas (README, "O design do projeto"). */
+@theme {
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+
+  --color-fundo: #f5f7fa;
+  --color-cartao: #ffffff;
+  --color-superficie: #e9eef5;
+  --color-borda: #d9e0ea;
+  --color-borda-campo: #6b7a90;
+  --color-principal: #0f1e33;
+  --color-suave: #4a5a70;
+  --color-marca: #0b3d91;
+  --color-marca-texto: #ffffff;
+  --color-marca-suave: #e6eefb;
+  --color-sucesso: #146c43;
+  --color-sucesso-fundo: #e3f4ea;
+  --color-erro: #b42318;
+  --color-foco: #1d4ed8;
+  --color-cabecalho: #0b2447;
+  --color-cabecalho-texto: #ffffff;
+  --color-cabecalho-suave: #b9c6dc;
 }
 
-.cabecalho {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  padding: 16px;
-  border-bottom: 1px solid #27272a;
+@layer base {
+  /* O tema segue o sistema. Sem JavaScript, sem cookie, sem piscar. */
+  :root {
+    color-scheme: light dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-fundo: #0b1220;
+      --color-cartao: #111a2b;
+      --color-superficie: #18233a;
+      --color-borda: #24324d;
+      --color-borda-campo: #7a8aa5;
+      --color-principal: #e8edf5;
+      --color-suave: #a3b1c6;
+      --color-marca: #8ab4ff;
+      --color-marca-texto: #0b1220;
+      --color-marca-suave: #16264a;
+      --color-sucesso: #86efac;
+      --color-sucesso-fundo: #0f3a25;
+      --color-erro: #fca5a5;
+      --color-foco: #93c5fd;
+      --color-cabecalho: #070d1a;
+      --color-cabecalho-texto: #e8edf5;
+      --color-cabecalho-suave: #a3b1c6;
+    }
+  }
+
+  body {
+    @apply min-h-screen bg-fundo font-sans text-principal antialiased;
+  }
+
+  /* Foco visível em tudo que recebe teclado. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-foco;
+  }
+
+  h1 {
+    @apply mb-4 text-2xl font-semibold tracking-tight sm:text-3xl;
+  }
+  h2 {
+    @apply mb-3 text-lg font-semibold tracking-tight;
+  }
+  a {
+    @apply text-marca underline-offset-4 hover:underline;
+  }
 }
-.cabecalho nav { display: flex; gap: 12px; }
-
-/* o link ativo do menu */
-.menu-link { color: #a1a1aa; text-decoration: none; }
-.menu-link.ativo { color: #fafafa; font-weight: 600; }
-
-.conteudo { max-width: 720px; margin: 0 auto; padding: 32px 16px; }
-.rodape { padding: 16px; border-top: 1px solid #27272a; color: #a1a1aa; }
-
-.lista { list-style: none; padding: 0; display: grid; gap: 12px; }
-.lista li a {
-  display: block;
-  padding: 14px 16px;
-  border: 1px solid #27272a;
-  border-radius: 12px;
-  text-decoration: none;
-  color: inherit;
-}
-.lista li a span { display: block; color: #a1a1aa; font-size: 14px; }
-
-.selo {
-  display: inline-block;
-  font-size: 13px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #14532d;
-  color: #bbf7d0;
-}
-
-.aviso { padding: 24px; border: 1px dashed #3f3f46; border-radius: 12px; }
-
-/* o esqueleto do loading, se você fizer o extra */
-.skeleton {
-  height: 72px;
-  border-radius: 12px;
-  background: #18181b;
-  animation: pulsa 1.2s ease-in-out infinite;
-}
-@keyframes pulsa { 50% { opacity: .5; } }

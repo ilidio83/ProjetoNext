@@ -34,12 +34,11 @@ yarn-error.log*
 .env*
 !.env.example
 
-# local SQLite database
-/prisma/*.db
-/prisma/*.db-journal
-
-# generated Prisma Client
-/generated/prisma/
+# O banco local saiu na aula 11 (os dados moram na API). Se sobrar algum
+# .env ou .db de antes numa máquina, ele continua fora do Git.
+.env
+*.db
+*.db-journal
 
 # vercel
 .vercel

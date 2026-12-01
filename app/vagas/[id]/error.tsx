@@ -1,25 +1,8 @@
-"use client";   // obrigatório: este arquivo tem onClick, e o React precisa
-              // dele no navegador para conseguir se recuperar do erro.
+"use client"; // obrigatório: o React precisa deste arquivo no navegador
+// para conseguir se recuperar do erro com reset().
 
-export default function ErroDaVaga({
-  error,
-  reset,
-}: {
-  error: Error;
-  reset: () => void;   // o Next passa esta função. Ela tenta renderizar de novo.
-}) {
-  return (
-    <div className="erro">
-      <h2>Não conseguimos carregar esta vaga</h2>
+import TelaDeErro from "@/components/TelaDeErro";
 
-      {/* Português de gente. NÃO mostre error.message para quem usa o site:
-          "fetch failed" não ajuda ninguém e ainda assusta. */}
-      <p>A conexão com a nossa fonte de dados falhou. Isso costuma ser
-         momentâneo.</p>
-
-      <button type="button" onClick={() => reset()}>
-        Tentar de novo
-      </button>
-    </div>
-  );
-  }
+export default function ErroDaVaga({ reset }: { error: Error; reset: () => void }) {
+  return <TelaDeErro titulo="Não conseguimos carregar esta vaga" reset={reset} />;
+}

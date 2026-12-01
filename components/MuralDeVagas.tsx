@@ -1,54 +1,69 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Filtros from "./Filtros";
 import CardDeVaga from "./CardDeVaga";
-import type { Vaga } from "@/dados/vagas";
+import type { Vaga } from "@/lib/tipos";
 
+// "Júnior" e "junior" viram a mesma coisa: sem acento e minúsculo.
+function normalizar(texto: string) {
+  return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+
+// Os filtros moram na URL (?busca=&area=&iniciante=1), não em useState:
+// o link copiado abre a mesma lista em outra aba, e o voltar do navegador
+// funciona. A página /vagas continua estática (○): quem lê a URL é este
+// componente de cliente, não o servidor.
 export default function MuralDeVagas({ vagas }: { vagas: Vaga[] }) {
-  // O estado mora AQUI, no pai comum dos filtros e da lista.
-  // Dois componentes precisam da busca: quem mora sozinho não serve.
-  const [busca, setBusca] = useState("");
-  const [area, setArea] = useState("Todas");
+  const parametros = useSearchParams();
+  const busca = parametros.get("busca") ?? "";
+  const area = parametros.get("area") ?? "Todas";
+  const soIniciante = parametros.get("iniciante") === "1";
+
+  // replaceState do navegador: o Next sincroniza o useSearchParams sem
+  // recarregar nada, e cada letra digitada não vira uma entrada no histórico.
+  function mudar(chave: string, valor: string | null) {
+    const novos = new URLSearchParams(parametros.toString());
+    if (valor) novos.set(chave, valor);
+    else novos.delete(chave);
+    const consulta = novos.toString();
+    window.history.replaceState(null, "", consulta ? `?${consulta}` : location.pathname);
+  }
 
   // Estado derivado: recalculado a cada renderização, nunca guardado.
-  // new Set tira os repetidos; o espalhamento devolve array de novo.
   const areas = ["Todas", ...new Set(vagas.map((v) => v.area))];
-
+  const termo = normalizar(busca.trim());
   const visiveis = vagas.filter((vaga) => {
-    const termo = busca.toLowerCase();
-    // tudo minúsculo dos dois lados: quem busca "React" acha "react"
     const bateBusca =
-      vaga.titulo.toLowerCase().includes(termo) ||
-      vaga.empresa.toLowerCase().includes(termo);
+      normalizar(vaga.titulo).includes(termo) || normalizar(vaga.empresa).includes(termo);
     const bateArea = area === "Todas" || vaga.area === area;
-    return bateBusca && bateArea;
+    const bateIniciante = !soIniciante || vaga.aceitaIniciante;
+    return bateBusca && bateArea && bateIniciante;
   });
-
-  // Mais uma conta. Muda sozinha quando visiveis muda.
   const aceitamIniciante = visiveis.filter((v) => v.aceitaIniciante).length;
 
   return (
-    <section>
-      {/* O dado desce por prop (busca, area) e o aviso sobe por função. */}
+    <section className="grid gap-4">
       <Filtros
         busca={busca}
-        aoMudarBusca={setBusca}
+        aoMudarBusca={(valor) => mudar("busca", valor)}
         area={area}
-        aoMudarArea={setArea}
+        aoMudarArea={(valor) => mudar("area", valor === "Todas" ? null : valor)}
         areas={areas}
+        soIniciante={soIniciante}
+        aoMudarIniciante={(valor) => mudar("iniciante", valor ? "1" : null)}
       />
 
-      <p className="numeros">
-        <strong>{visiveis.length}</strong> de {vagas.length} vagas ·{" "}
-        <strong>{aceitamIniciante}</strong> aceitam quem está começando
+      {/* aria-live: o leitor de tela lê a contagem nova a cada filtro. */}
+      <p aria-live="polite" className="text-suave">
+        <strong className="text-principal">{visiveis.length}</strong> de {vagas.length} vagas ·{" "}
+        <strong className="text-principal">{aceitamIniciante}</strong> aceitam quem está começando
       </p>
 
-      {/* A lista vazia é um estado da tela, não um esquecimento. */}
       {visiveis.length === 0 ? (
         <p>Nenhuma vaga com esse filtro. Tente outra palavra.</p>
       ) : (
-        <ul className="lista">
+        <ul className="grid gap-3 md:grid-cols-2">
           {visiveis.map((vaga) => (
             <CardDeVaga key={vaga.id} vaga={vaga} />
           ))}

@@ -9,15 +9,16 @@ export default function MenuLink({
   href: string;
   children: React.ReactNode;
 }) {
-  // usePathname devolve o endereço atual: "/", "/vagas", "/vagas/1"...
+  // Ativo também nas subpáginas: em /vagas/1, "Vagas" continua aceso.
   const caminho = usePathname();
-  const ativo = caminho === href;
+  const ativo = caminho === href || caminho.startsWith(`${href}/`);
 
   return (
     <Link
       href={href}
-      className={ativo ? "menu-link ativo" : "menu-link"}
-      // aria-current avisa o leitor de tela qual é a página atual
+      // O estilo sai do atributo, não de um ternário de classes:
+      // o mesmo aria-current que o leitor de tela lê pinta o link.
+      className="border-b-2 border-transparent py-1 font-medium text-cabecalho-suave no-underline hover:text-cabecalho-texto hover:no-underline aria-[current=page]:border-cabecalho-texto aria-[current=page]:text-cabecalho-texto"
       aria-current={ativo ? "page" : undefined}
     >
       {children}
