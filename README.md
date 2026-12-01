@@ -7,6 +7,8 @@ Mural de vagas de entrada em tecnologia para quem está migrando de carreira: em
 
 ## A equipe
 
+Ilidio Santana de Souza Neto, Arthur Cursino, Diego Hardman e Gabrielle Pereira Palucci.
+
 | Pessoa | Frente | O que carrega |
 |---|---|---|
 | NOME | 1 · Vaga | publicar, editar, apagar e desarquivar vaga; `CardDeVaga`, `/vagas/[id]`, `DescricaoDaVaga` |
