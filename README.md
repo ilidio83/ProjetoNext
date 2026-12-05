@@ -2,7 +2,7 @@
 
 Mural de vagas de entrada em tecnologia para quem está migrando de carreira: empresas publicam vagas, e quem está começando encontra e se candidata. Projeto da disciplina Introdução ao Next.js (2026.2).
 
-- **No ar:** https://meuprimeironext-jn1475z1t-eu-d7e3.vercel.app
+- **No ar:** https://meuprimeironext.vercel.app
 - **Os dados:** API do Leque de Vagas, equipe `projetonext` (`https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/equipe/projetonext`). Documentação em `/api/leque-de-vagas/docs`.
 
 ## A equipe
