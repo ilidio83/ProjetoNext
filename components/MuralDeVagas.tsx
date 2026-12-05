@@ -5,6 +5,13 @@ import Filtros from "./Filtros";
 import CardDeVaga from "./CardDeVaga";
 import type { Vaga } from "@/lib/tipos";
 
+const ORDEM_DA_CARREIRA = ["Estágio", "Júnior", "Pleno", "Sênior"];
+// Valor fora da lista (uma vaga antiga com outro nome) vai para o fim.
+function posicao(senioridade: string) {
+  const i = ORDEM_DA_CARREIRA.indexOf(senioridade);
+  return i === -1 ? ORDEM_DA_CARREIRA.length : i;
+}
+
 // "Júnior" e "junior" viram a mesma coisa: sem acento e minúsculo.
 function normalizar(texto: string) {
   return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -18,6 +25,7 @@ export default function MuralDeVagas({ vagas }: { vagas: Vaga[] }) {
   const parametros = useSearchParams();
   const busca = parametros.get("busca") ?? "";
   const area = parametros.get("area") ?? "Todas";
+  const senioridade = parametros.get("senioridade") ?? "Todas";
   const soIniciante = parametros.get("iniciante") === "1";
 
   // replaceState do navegador: o Next sincroniza o useSearchParams sem
@@ -32,13 +40,19 @@ export default function MuralDeVagas({ vagas }: { vagas: Vaga[] }) {
 
   // Estado derivado: recalculado a cada renderização, nunca guardado.
   const areas = ["Todas", ...new Set(vagas.map((v) => v.area))];
+  // Senioridade na ordem da carreira, não na ordem em que aparece.
+  const senioridades = [
+    "Todas",
+    ...[...new Set(vagas.map((v) => v.senioridade))].sort((a, b) => posicao(a) - posicao(b)),
+  ];
   const termo = normalizar(busca.trim());
   const visiveis = vagas.filter((vaga) => {
     const bateBusca =
       normalizar(vaga.titulo).includes(termo) || normalizar(vaga.empresa).includes(termo);
     const bateArea = area === "Todas" || vaga.area === area;
+    const bateSenioridade = senioridade === "Todas" || vaga.senioridade === senioridade;
     const bateIniciante = !soIniciante || vaga.aceitaIniciante;
-    return bateBusca && bateArea && bateIniciante;
+    return bateBusca && bateArea && bateSenioridade && bateIniciante;
   });
   const aceitamIniciante = visiveis.filter((v) => v.aceitaIniciante).length;
 
@@ -50,6 +64,9 @@ export default function MuralDeVagas({ vagas }: { vagas: Vaga[] }) {
         area={area}
         aoMudarArea={(valor) => mudar("area", valor === "Todas" ? null : valor)}
         areas={areas}
+        senioridade={senioridade}
+        aoMudarSenioridade={(valor) => mudar("senioridade", valor === "Todas" ? null : valor)}
+        senioridades={senioridades}
         soIniciante={soIniciante}
         aoMudarIniciante={(valor) => mudar("iniciante", valor ? "1" : null)}
       />

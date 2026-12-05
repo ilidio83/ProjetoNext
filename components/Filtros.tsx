@@ -12,6 +12,9 @@ export default function Filtros({
   area,
   aoMudarArea,
   areas,
+  senioridade,
+  aoMudarSenioridade,
+  senioridades,
   soIniciante,
   aoMudarIniciante,
 }: {
@@ -20,6 +23,9 @@ export default function Filtros({
   area: string;
   aoMudarArea: (valor: string) => void;
   areas: string[];
+  senioridade: string;
+  aoMudarSenioridade: (valor: string) => void;
+  senioridades: string[];
   soIniciante: boolean;
   aoMudarIniciante: (valor: boolean) => void;
 }) {
@@ -38,21 +44,13 @@ export default function Filtros({
         className="w-full rounded-md border border-borda-campo bg-cartao px-3 py-2"
       />
 
-      {/* aria-pressed: o leitor de tela diz "pressionado" no chip escolhido,
-          e o mesmo atributo pinta o chip (aria-pressed:), sem ternário. */}
-      <div role="group" aria-label="Filtrar por área" className="flex flex-wrap gap-2">
-        {areas.map((nome) => (
-          <button
-            key={nome}
-            type="button"
-            aria-pressed={nome === area}
-            className={CHIP}
-            onClick={() => aoMudarArea(nome)}
-          >
-            {nome}
-          </button>
-        ))}
-      </div>
+      <GrupoDeChips rotulo="Área" opcoes={areas} escolhida={area} aoEscolher={aoMudarArea} />
+      <GrupoDeChips
+        rotulo="Senioridade"
+        opcoes={senioridades}
+        escolhida={senioridade}
+        aoEscolher={aoMudarSenioridade}
+      />
 
       <div>
         <button
@@ -64,6 +62,40 @@ export default function Filtros({
           Só as que aceitam quem está começando
         </button>
       </div>
+    </div>
+  );
+}
+
+// Uma linha de chips com nome para o leitor de tela (role="group").
+// aria-pressed: o leitor diz "pressionado" no chip escolhido, e o mesmo
+// atributo pinta o chip (aria-pressed:), sem ternário de classe.
+function GrupoDeChips({
+  rotulo,
+  opcoes,
+  escolhida,
+  aoEscolher,
+}: {
+  rotulo: string;
+  opcoes: string[];
+  escolhida: string;
+  aoEscolher: (valor: string) => void;
+}) {
+  return (
+    <div role="group" aria-label={`Filtrar por ${rotulo.toLowerCase()}`} className="flex flex-wrap items-center gap-2">
+      <span aria-hidden="true" className="w-full text-sm font-medium text-suave sm:w-24">
+        {rotulo}
+      </span>
+      {opcoes.map((nome) => (
+        <button
+          key={nome}
+          type="button"
+          aria-pressed={nome === escolhida}
+          className={CHIP}
+          onClick={() => aoEscolher(nome)}
+        >
+          {nome}
+        </button>
+      ))}
     </div>
   );
 }
