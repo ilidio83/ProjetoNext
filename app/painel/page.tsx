@@ -16,6 +16,7 @@ import { sair } from "@/app/entrar/acoes";
 import { apagarConta, desistir } from "./acoes";
 import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 import BotaoDeApagar from "@/components/BotaoDeApagar";
+import BotaoDeAcao from "@/components/BotaoDeAcao";
 import { classesDeBotao } from "@/components/ui/Botao";
 import type { Vaga } from "@/lib/tipos";
 
@@ -106,12 +107,9 @@ async function PainelDaEmpresa({ quem }: { quem: Quem & { empresaSlug: string } 
                   Editar
                 </Link>
                 {/* FRENTE 4: arquivar mora no painel, não no mural. */}
-                <form action={arquivar}>
-                  <input type="hidden" name="id" value={vaga.id} />
-                  <BotaoDeEnviar variante="secundario" enviando="Arquivando…">
-                    Arquivar
-                  </BotaoDeEnviar>
-                </form>
+                <BotaoDeAcao acao={arquivar} id={vaga.id} enviando="Arquivando…">
+                  Arquivar
+                </BotaoDeAcao>
                 {/* FRENTE 2: apagar pelo painel, a mesma ação da página de editar. */}
                 <BotaoDeApagar
                   acao={apagar.bind(null, vaga.id)}
@@ -136,12 +134,9 @@ async function PainelDaEmpresa({ quem }: { quem: Quem & { empresaSlug: string } 
           <ul className="grid gap-3">
             {arquivadas.map((vaga) => (
               <LinhaDeVaga key={vaga.id} vaga={vaga}>
-                <form action={desarquivar}>
-                  <input type="hidden" name="id" value={vaga.id} />
-                  <BotaoDeEnviar variante="secundario" enviando="Desarquivando…">
-                    Desarquivar
-                  </BotaoDeEnviar>
-                </form>
+                <BotaoDeAcao acao={desarquivar} id={vaga.id} enviando="Desarquivando…">
+                  Desarquivar
+                </BotaoDeAcao>
               </LinhaDeVaga>
             ))}
           </ul>
